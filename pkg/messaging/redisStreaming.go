@@ -1,4 +1,4 @@
-//go:build !ram
+//go:build !ram && !no_messaging
 
 package messaging
 
@@ -69,6 +69,12 @@ type DefaultMessgingService struct {
 	PendingSchedule string
 	Settings        map[string]int64 // settings for streaming limit settings. default 10000
 }
+
+// redisStreamsBackend 标记本实现是 Redis Streams 后端（见 RedisStreamsBackend）。
+func (msg *DefaultMessgingService) redisStreamsBackend() {}
+
+// 编译期断言：Redis 后端必须声明 RedisStreamsBackend 能力。
+var _ RedisStreamsBackend = (*DefaultMessgingService)(nil)
 
 func (msg *DefaultMessgingService) Pub(ctx context.Context, topic string, payload any) error {
 	logger := msg.Logger.With(zap.String("topic", topic))
